@@ -11,24 +11,28 @@ permissions:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+   steps:
+  # Checkout source code
+  - name: Check out repository
+    uses: actions/checkout@v7
 
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
+  # Configure .NET SDK
+  - name: Set up .NET
+    uses: actions/setup-dotnet@v6
+    with:
+      dotnet-version: '10.0.x'
 
-      - name: Set up .NET
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: 10.0.x
+  # Restore NuGet dependencies
+  - name: Restore dependencies
+    run: dotnet restore StorySpoilExam.slnx
 
-      - name: Restore dependencies
-        run: dotnet restore StorySpoilExam.slnx
+  # Build solution
+  - name: Build
+    run: dotnet build StorySpoilExam.slnx --configuration Release --no-restore
 
-      - name: Build
-        run: dotnet build StorySpoilExam.slnx --configuration Release --no-restore
-
-      - name: Run tests
-        run: dotnet test StorySpoilExam.slnx --configuration Release --no-build --no-restore
-        env:
-          STORYSPOIL_USERNAME: ${{ secrets.STORYSPOIL_USERNAME }}
-          STORYSPOIL_PASSWORD: ${{ secrets.STORYSPOIL_PASSWORD }}
+  # Execute automated tests
+  - name: Run tests
+    run: dotnet test StorySpoilExam.slnx --configuration Release --no-build --no-restore
+    env:
+      STORYSPOIL_USERNAME: ${{ secrets.STORYSPOIL_USERNAME }}
+      STORYSPOIL_PASSWORD: ${{ secrets.STORYSPOIL_PASSWORD }}

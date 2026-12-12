@@ -1,4 +1,4 @@
-name: .NET CI
+name: Added to the repo
 
 on:
   push:
